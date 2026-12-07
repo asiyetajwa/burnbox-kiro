@@ -201,11 +201,9 @@ async function askModel(facts: unknown, floor: Level): Promise<{ level: Level; h
   }
 }
 
-/** Who wrote the verdict, for the receipt: the model when it wrote it, else the rules. */
-export function verdictBy(v: Pick<Verdict, 'source' | 'model'>): string {
-  if (v.source !== 'model') return 'Burn Box rules';
-  const provider = config.llm.baseUrl.includes('generativelanguage.googleapis.com') ? 'Gemini' : 'Model';
-  return `${provider} (${v.model ?? 'unknown model'})`;
+/** Who wrote the verdict, for the receipt: the model when it wrote it, else the rules. The model is not named. */
+export function verdictBy(v: Pick<Verdict, 'source'>): string {
+  return v.source === 'model' ? 'The model, over the rules floor' : 'Burn Box rules';
 }
 
 const noDash = (s: string): string => s.replace(/\s*[—–]\s*/g, ', ');

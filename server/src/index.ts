@@ -98,7 +98,13 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
   const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
 
   if (path === '/api/health') {
-    send(res, 200, { ok: true, sandbox: await sandboxStatus(), inference: config.llm.stub ? 'stub' : config.llm.model || 'auto', forwardTo: mailAddress() });
+    send(res, 200, { ok: true, sandbox: await sandboxStatus(), inference: config.llm.stub ? 'stub' : 'live', forwardTo: mailAddress() });
+    return;
+  }
+  // The https front (Caddy, deploy/Caddyfile) asks here before it fetches a certificate for a name it was asked to serve.
+  // Only <ip>.sslip.io names pass; the certificate authority still checks that the name resolves to this host.
+  if (path === '/api/tls-ask') {
+    send(res, /^\d{1,3}(-\d{1,3}){3}\.sslip\.io$/.test(url.searchParams.get('domain') ?? '') ? 200 : 403, {});
     return;
   }
   if (path === '/api/samples' && req.method === 'GET') { send(res, 200, samplesList()); return; }

@@ -117,7 +117,7 @@
   // Health: is the box ready?
   api('/api/health').then((h) => {
     const ok = h.sandbox.docker && h.sandbox.box;
-    $('#where').innerHTML = `<i style="${ok ? '' : 'background:var(--hot);box-shadow:0 0 10px var(--hot)'}"></i>Google Cloud · ${ok ? 'Box Ready' : 'Box Offline'}${h.inference && h.inference !== 'stub' ? ` · ${h.inference}` : ''}`;
+    $('#where').innerHTML = `<i style="${ok ? '' : 'background:var(--hot);box-shadow:0 0 10px var(--hot)'}"></i>${ok ? 'Box Ready' : 'Box Offline'}`;
     if (h.forwardTo) $('#fwd-addr').textContent = h.forwardTo;
     else { $('#fwd-addr').textContent = 'check@your-burnbox-domain'; $('#fwd-note').textContent = 'Forwarding switches on when this Burn Box has its own mail domain. Until then, drop the saved email below.'; }
   }).catch(() => { $('#where').innerHTML = '<i style="background:var(--hot);box-shadow:0 0 10px var(--hot)"></i>Server Unreachable'; });
@@ -332,6 +332,8 @@
   // Verdict.
   const WORD = { malicious: 'Malicious.', suspicious: 'Suspicious.', safe: 'Safe.' };
   const PILL = { malicious: 'Malicious', suspicious: 'Suspicious', safe: 'Safe' };
+  // Receipts signed before the model went unnamed carry its name in verdictBy; show who wrote it without naming it.
+  const byLabel = (s) => (!s ? '' : s === 'Burn Box rules' ? s : 'The model, over the rules floor');
   const CLS = { malicious: 'mal', suspicious: 'sus', safe: 'safe' };
   const utc = (iso) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC` : '');
   function renderVerdict(r) {
@@ -361,7 +363,7 @@
       ['run', r.id], ['what', r.name], ['sha256', `${r.sha256.slice(0, 16)}…`], ['container', b.container],
       ['limits', `${l.network.split(' ')[0] === 'none' ? 'no network' : 'lab network only'} · read-only root · ${l.memory} · ${l.cpus} CPU · ${l.seconds} s · ${l.runtime}`],
       ['canaries', `${planted} planted · ${reached} reached`], ['started', utc(b.startedAt)], ['destroyed', `${utc(b.destroyedAt)}${b.destroyed ? ', confirmed' : ''}`],
-      ['verdict', `${PILL[v.level]} · ${rc.verdictBy ?? ''}`], ['signature', `ed25519 ${(r.receipt?.signature ?? '').slice(0, 10)}…`],
+      ['verdict', `${PILL[v.level]} · ${byLabel(rc.verdictBy)}`], ['signature', `ed25519 ${(r.receipt?.signature ?? '').slice(0, 10)}…`],
     ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
     show('verdict');
   }
@@ -390,7 +392,7 @@
       ['run', r.id], ['what', r.name], ['from', e.from], ['sha256', `${r.sha256.slice(0, 16)}…`],
       ['boxes', `${1 + kids.length} burned · ${[b.container, ...kids.map((k) => k.id)].join(', ')}`],
       ['started', utc(b.startedAt)], ['destroyed', `${utc(rc.destroyedAt)}${rc.destroyed ? ', all confirmed' : ''}`],
-      ['verdict', `${PILL[r.verdict.level]} · ${rc.verdictBy ?? ''}`], ['signature', `ed25519 ${(r.receipt?.signature ?? '').slice(0, 10)}…`],
+      ['verdict', `${PILL[r.verdict.level]} · ${byLabel(rc.verdictBy)}`], ['signature', `ed25519 ${(r.receipt?.signature ?? '').slice(0, 10)}…`],
     ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
     show('verdict');
   }
@@ -681,7 +683,7 @@
     $('#vf-label').textContent = state === 'safe' ? 'Details in this receipt' : 'Details in this receipt (not trusted)';
     $('#vf-dl').innerHTML = [
       ['Run id', has('run') ? b.run : gone], ['Verdict', has('verdict') ? (PILL[b.verdict] ?? b.verdict) : gone],
-      ['Verdict written by', has('verdictBy') ? b.verdictBy : gone], ['Box destroyed', has('destroyedAt') ? utc(String(b.destroyedAt)) : gone],
+      ['Verdict written by', has('verdictBy') ? byLabel(String(b.verdictBy)) : gone], ['Box destroyed', has('destroyedAt') ? utc(String(b.destroyedAt)) : gone],
       ['Boxes burned', burned],
     ].map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
     $('#vf-note').hidden = state !== 'safe';

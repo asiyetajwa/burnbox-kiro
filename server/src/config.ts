@@ -27,7 +27,7 @@ export const config = {
   maxUpload: num(env.MAX_UPLOAD_MB, 25) * 1024 * 1024,
   maxConcurrent: num(env.MAX_CONCURRENT_RUNS, 2),
 
-  // Inference through any OpenAI-compatible base URL (Gemini in production). The VULTR_* names are kept from the original build. STUB_LLM=1 writes verdicts without a model.
+  // Inference through any OpenAI-compatible base URL. The VULTR_* names are kept from the original build. STUB_LLM=1 writes verdicts without a model.
   llm: {
     stub: env.STUB_LLM === '1' || !env.VULTR_INFERENCE_API_KEY,
     baseUrl: (env.VULTR_INFERENCE_BASE_URL ?? 'https://api.vultrinference.com/v1').replace(/\/+$/, ''), // no trailing slash: paths are appended

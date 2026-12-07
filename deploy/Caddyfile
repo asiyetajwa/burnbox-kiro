@@ -1,0 +1,18 @@
+# The https front: serves https://<this host's IP, dashes for dots>.sslip.io with a free Let's Encrypt certificate,
+# fetched on the first visit (TLS-ALPN challenge on 443) and renewed by Caddy. Plain http on PUBLIC_PORT is unchanged.
+{
+	on_demand_tls {
+		ask http://app:8080/api/tls-ask
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy app:8080
+}

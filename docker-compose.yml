@@ -36,6 +36,23 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 
+  # The https front (deploy/Caddyfile): https://<IP with dashes>.sslip.io, certificate fetched on first visit.
+  https:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+    depends_on: [app]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+
   # The app reaches Docker only through this proxy, which allows container and image calls and
   # nothing else (no exec, no volumes, no swarm, no system calls).
   docker-proxy:
@@ -101,3 +118,5 @@ networks:
 
 volumes:
   burnbox-data: {}
+  caddy-data: {}
+  caddy-config: {}
