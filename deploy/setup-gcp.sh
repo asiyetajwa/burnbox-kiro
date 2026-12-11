@@ -128,8 +128,9 @@ if grep -Eq '^STUB_LLM=1' .env; then echo "STOP: STUB_LLM=1 in .env. Set STUB_LL
 
 # 5. Build and start ---------------------------------------------------------------------------
 # Compose derives the volume name from the project. Show it, and refuse if it is not the existing one.
-VOL_FROM_COMPOSE="$(docker compose -p "$PROJECT" config --volumes | head -n1)"
-[ "$VOL_FROM_COMPOSE" = "burnbox-data" ] || { echo "Unexpected volume key: $VOL_FROM_COMPOSE" >&2; exit 4; }
+# The https front adds Caddy's volumes, so look for the data volume among them rather than taking the first.
+VOLS_FROM_COMPOSE="$(docker compose -p "$PROJECT" config --volumes)"
+printf '%s\n' "$VOLS_FROM_COMPOSE" | grep -qx 'burnbox-data' || { echo "No burnbox-data volume key in: $VOLS_FROM_COMPOSE" >&2; exit 4; }
 
 # Box images: only when missing, or when you ask (REBUILD_IMAGES=1) because sandbox/ changed.
 if [ "${REBUILD_IMAGES:-0}" = "1" ] || ! docker image inspect burnbox-box:latest >/dev/null 2>&1 || ! docker image inspect burnbox-browser:latest >/dev/null 2>&1; then
